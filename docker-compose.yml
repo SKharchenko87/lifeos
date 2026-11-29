@@ -10,5 +10,22 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql
 
+  llamacpp:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda
+    ports:
+      - "18080:8080"
+    volumes:
+      - ./models:/models:ro
+    command: -m /models/Qwen2.5-7B-Instruct-Q4_K_M.gguf --host 0.0.0.0 --port 8080 -c 4096 -ngl 99 
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    
+
+
 volumes:
   pgdata:
