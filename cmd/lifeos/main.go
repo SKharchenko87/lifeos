@@ -5,11 +5,13 @@ import (
 	"database/sql"
 	"fmt"
 	"lifeos/internal/adapter/llm"
+	"lifeos/internal/repository"
+	"lifeos/internal/service"
 	"log"
 	"net/http"
 	"time"
 
-	// "github.com/google/uuid"
+	"github.com/google/uuid"
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
 
@@ -28,12 +30,15 @@ func main() {
 	hc := http.Client{Timeout: 30 * time.Second}
 
 	parseClient := llm.NewClient("http://localhost:18080", "qwen2.5", &hc)
-	fcs, err := parseClient.Parse(ctx, "На завтрак съел 200г творога 5%, два вареных яйца и выпил черный кофе без сахара")
+
+	products := repository.NewProductRepository(Client)
+	meals := repository.NewMealRepository(Client)
+	serv := service.NewMealService(parseClient, products, meals)
+
+	meal, err := serv.LogMeal(ctx, uuid.New(), "Съел творожек 60 грамм и грудку куриную 200 грамм")
 	if err != nil {
-		log.Fatalf("Ошибка парсинга %v", err)
+		log.Fatalf("Ошибка: %v", err)
 	}
-	for _, fc := range fcs {
-		fmt.Printf("%+v\n", fc)
-	}
+	fmt.Printf("%+v\n", meal)
 
 }

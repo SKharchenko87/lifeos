@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"lifeos/internal/domain"
 	"net/http"
 )
 
@@ -66,16 +67,7 @@ type responseMessage struct {
 }
 
 type content struct {
-	FoodCandidates []FoodCandidate `json:"items"`
-}
-
-type FoodCandidate struct {
-	Name   string `json:"name"`
-	Weight int    `json:"weight"`
-}
-
-type Parser interface {
-	Parse(ctx context.Context, text string) ([]FoodCandidate, error)
+	FoodCandidates []domain.FoodCandidate `json:"items"`
 }
 
 type Client struct {
@@ -88,7 +80,7 @@ func NewClient(baseUrl string, model string, httpClient *http.Client) *Client {
 	return &Client{baseUrl: baseUrl, model: model, httpClient: httpClient}
 }
 
-func (c *Client) Parse(ctx context.Context, text string) ([]FoodCandidate, error) {
+func (c *Client) Parse(ctx context.Context, text string) ([]domain.FoodCandidate, error) {
 
 	msgs := make([]chatMessage, 4)
 	msgs[0] = chatMessage{Role: "system", Content: prompt}
