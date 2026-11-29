@@ -33,12 +33,12 @@ func NewMealService(parser MealParser, products ProductSearcher, meals MealSaver
 }
 
 func (ms *MealService) LogMeal(ctx context.Context, userID uuid.UUID, text string) (*domain.MealLog, error) {
-	FoodCandidates, err := ms.parser.Parse(ctx, text)
+	foodCandidates, err := ms.parser.Parse(ctx, text)
 	if err != nil {
 		return nil, err
 	}
-	items := make([]domain.MealItem, 0, len(FoodCandidates))
-	for _, fc := range FoodCandidates {
+	items := make([]domain.MealItem, 0, len(foodCandidates))
+	for _, fc := range foodCandidates {
 		product, err := ms.products.SearchBestMatch(ctx, fc.Name)
 		if err != nil {
 			return nil, err
